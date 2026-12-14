@@ -250,6 +250,7 @@ function playCards(){
  }
 
  if(rank==='8'){
+  field.forEach(c=>players[lastPlayer].grave.push(c));
   field=[];
   fieldType=null;
   $('info').textContent='8の効果：場を流しました。続けてプレイできます。';
