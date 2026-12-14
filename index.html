@@ -214,6 +214,7 @@ function playCards(){
  let type=
   chosen.length===1?'shot':
   chosen.length===2&&chosen[0].r===chosen[1].r?'pair':
+  chosen.length>=3?'revolution':
   null;
 
  if(!type){
