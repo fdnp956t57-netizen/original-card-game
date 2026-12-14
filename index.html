@@ -228,8 +228,24 @@ function playCards(){
  }
 
  const rank=chosen[0].r;
+ if(type==='revolution'){
+ const sameSuit=chosen.every(c=>c.s===chosen[0].s);
 
- if(chosen.some(c=>c.r!==rank)){
+ const values=chosen
+  .map(c=>orderValue(c.r))
+  .sort((a,b)=>a-b);
+
+ const straight=values.every(
+  (v,i)=>i===0||v===values[i-1]+1
+ );
+
+ if(!sameSuit||!straight){
+  alert('レボリューションは同じスートの連番3枚以上にしてね。');
+  return;
+ }
+}
+
+ if(type==='pair'&&chosen.some(c=>c.r!==rank)){
   alert('ペアは同じ数字でそろえてね。');
   return;
  }
