@@ -293,7 +293,8 @@ function pass(){
   return;
  }
 
- field.forEach(c=>players[lastPlayer].grave.push(c));
+ fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
+ fieldCards=[];
  field=[];
  fieldType=null;
  turn=lastPlayer;
