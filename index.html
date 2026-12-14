@@ -259,6 +259,7 @@ function playCards(){
  if(rank==='K'){
   field=[];
   fieldType=null;
+  drawOne(p);
   $('info').textContent='Kの効果：追加ターン！続けてプレイできます。';
   render();
   return;
