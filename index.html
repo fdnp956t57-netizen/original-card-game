@@ -236,7 +236,7 @@ function playCards(){
   return;
  }
 
- chosen.forEach(c=>p.grave.push(c));
+
  p.hand=p.hand.filter((c,i)=>!selected.includes(i));
 
  field=chosen;
@@ -289,6 +289,7 @@ function pass(){
   return;
  }
 
+ field.forEach(c=>players[lastPlayer].grave.push(c));
  field=[];
  fieldType=null;
  turn=lastPlayer;
