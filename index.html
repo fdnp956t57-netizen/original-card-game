@@ -283,7 +283,7 @@ function drawOne(p){
  }
 }
 
-function pass(){
+ffunction pass(){
  if(!field.length){
   alert('場にカードがないのでパスできません。');
   return;
@@ -293,27 +293,11 @@ function pass(){
  fieldType=null;
  turn=lastPlayer;
 
- const p=players[turn];
+ pendingRecovery=true;
 
- if(p.deck.length>=2){
-  const a=p.deck.pop();
-  const b=p.deck.pop();
+ $('info').textContent=
+  '場が流れました。プレイヤー'+(turn+1)+'に交代します。';
 
-  const takeA=confirm(
-   '山札の上から2枚を確認：'+a.r+a.s+' と '+b.r+b.s+
-   '\nOKで1枚目を手札へ、キャンセルで2枚目を手札へ。'
-  );
-
-  p.hand.push(takeA?a:b);
-  p.deck.unshift(takeA?b:a);
-
- }else if(p.deck.length===1){
-  drawOne(p);
- }else{
-  $('info').textContent='山札がないため回収できません。';
- }
-
- $('info').textContent='場が流れました。プレイヤー'+(turn+1)+'の番です。';
  awaitingHandoff=true;
  render();
 }
