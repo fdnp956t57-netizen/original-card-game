@@ -241,6 +241,7 @@ function playCards(){
  p.hand=p.hand.filter((c,i)=>!selected.includes(i));
 
  field=chosen;
+ chosen.forEach(c=>fieldCards.push({card:c,owner:turn}));
  fieldType=type;
  lastPlayer=turn;
 
