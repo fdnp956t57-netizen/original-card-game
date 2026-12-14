@@ -5,125 +5,328 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>オリジナルトランプゲーム β版</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102b25;color:#f7f5e9;font-family:system-ui,-apple-system,sans-serif;padding:16px}
-main{max-width:760px;margin:auto}h1{font-size:1.35rem;margin:0 0 8px}.muted{color:#c5d4cb;font-size:.9rem}
+*{box-sizing:border-box}
+body{margin:0;background:#102b25;color:#f7f5e9;font-family:system-ui,-apple-system,sans-serif;padding:16px}
+main{max-width:760px;margin:auto}
+h1{font-size:1.35rem;margin:0 0 8px}
+.muted{color:#c5d4cb;font-size:.9rem}
 .panel{background:#1b4036;border:1px solid #45685c;border-radius:14px;padding:14px;margin:12px 0}
 button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:1rem;background:#f2cf72;color:#26352c;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;font-size:1.1rem;padding:16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:100%;font-size:1.1rem;padding:16px}
 .cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .card{background:#fff;color:#222;border-radius:9px;min-width:48px;padding:10px 7px;text-align:center;border:2px solid transparent;font-weight:700}
-.card.red{color:#c22}.card.selected{border-color:#e7b93e;background:#fff4c9;transform:translateY(-3px)}
-.card:disabled{opacity:.35}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#status{font-size:1.05rem;font-weight:700}.hidden{display:none}
+.card.red{color:#c22}
+.card.selected{border-color:#e7b93e;background:#fff4c9;transform:translateY(-3px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#status{font-size:1.05rem;font-weight:700}
+.hidden{display:none!important}
+.handoff{text-align:center;padding:20px 8px}
+.handoff h2{font-size:1.3rem}
 </style>
 </head>
-<body><main>
+<body>
+<main>
 <h1>オリジナルトランプゲーム β版</h1>
 <p class="muted">同じ端末で2人交代プレイする試作版</p>
+
 <section class="panel" id="setup">
-  <p>各プレイヤーの専用デッキを作り、シャッフルしてから5枚ずつ配ります。</p>
-  <button class="primary" id="start">シャッフルして試合開始</button>
-  <p class="muted" id="setupMsg" aria-live="polite">準備完了。ボタンを押してね。</p>
+<p>各プレイヤーの専用デッキを作り、シャッフルしてから5枚ずつ配ります。</p>
+<button class="primary" id="start">シャッフルして試合開始</button>
+<p class="muted" id="setupMsg">準備完了。ボタンを押してね。</p>
 </section>
+
 <section id="game" class="hidden">
- <div class="panel">
-  <div id="status" aria-live="polite"></div>
-  <p id="info" class="muted"></p>
-  <div class="row"><span>場：</span><strong id="field">なし</strong></div>
- </div>
- <div class="panel">
-  <h2 id="handTitle" style="font-size:1.1rem">手札</h2>
-  <p class="muted">出すカードを選択して「カードを出す」。最初の試作版ではショット・同じ数字のペア・パスに対応。</p>
-  <div class="cards" id="hand"></div>
-  <div class="row" style="margin-top:12px">
-   <button id="play">カードを出す</button><button id="pass">パス</button>
-  </div>
- </div>
- <div class="panel">
-  <div class="row"><span>プレイヤー1 山札：</span><b id="deck1">22</b><span>墓地：</span><b id="grave1">0</b></div>
-  <div class="row"><span>プレイヤー2 山札：</span><b id="deck2">22</b><span>墓地：</span><b id="grave2">0</b></div>
-  <p class="muted">相手に端末を渡す前に、画面を見せないようにしてね。</p>
-  <button id="next" class="hidden">次のプレイヤーへ</button>
- </div>
+<div class="panel">
+<div id="status"></div>
+<p id="info" class="muted"></p>
+<div class="row"><span>場：</span><strong id="field">なし</strong></div>
+</div>
+
+<div class="panel" id="handoff" class="hidden">
+<div class="handoff">
+<h2 id="handoffTitle">プレイヤー交代</h2>
+<p class="muted">相手に手札が見えないように端末を渡してください。</p>
+<button id="next" class="primary">手札を確認する</button>
+</div>
+</div>
+
+<div class="panel" id="handPanel">
+<h2 id="handTitle" style="font-size:1.1rem">手札</h2>
+<p class="muted">出すカードを選択して「カードを出す」。ショット・同じ数字のペアに対応。</p>
+<div class="cards" id="hand"></div>
+<div class="row" style="margin-top:12px">
+<button id="play">カードを出す</button>
+<button id="pass">パス</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="row"><span>プレイヤー1 山札：</span><b id="deck1">22</b><span>墓地：</span><b id="grave1">0</b></div>
+<div class="row"><span>プレイヤー2 山札：</span><b id="deck2">22</b><span>墓地：</span><b id="grave2">0</b></div>
+</div>
 </section>
+
 <script>
 (() => {
-const suits = [
- {s:'♦',red:true,p:1},{s:'♥',red:true,p:1},
- {s:'♣',red:false,p:2},{s:'♠',red:false,p:2}
+const suits=[
+{s:'♦',red:true,p:1},
+{s:'♥',red:true,p:1},
+{s:'♣',red:false,p:2},
+{s:'♠',red:false,p:2}
 ];
 const ranks=['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
-let players,turn=0,field=[],fieldType=null,selected=[],started=false,firstTurn=true,reverse=false;
+
+let players=[];
+let turn=0;
+let lastPlayer=0;
+let field=[];
+let fieldType=null;
+let selected=[];
+let awaitingHandoff=false;
+
 const $=id=>document.getElementById(id);
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
 function makeDeck(player){
  let d=[];
- suits.filter(x=>x.p===player).forEach(x=>ranks.forEach(r=>d.push({r,s:x.s,red:x.red,id:r+x.s})));
+ suits.filter(x=>x.p===player).forEach(x=>{
+  ranks.forEach(r=>{
+   d.push({r,s:x.s,red:x.red,id:r+x.s});
+  });
+ });
  d.push({r:'JOKER',s:'★',red:false,id:'JOKER'});
  return shuffle(d);
 }
+
 function startGame(){
- try{
-  const d1=makeDeck(1),d2=makeDeck(2);
-  players=[{deck:d1,hand:[],grave:[]},{deck:d2,hand:[],grave:[]}];
-  // Deal five cards from each already-shuffled personal deck.
-  players.forEach(p=>{for(let i=0;i<5;i++)p.hand.push(p.deck.pop());});
-  turn=Math.random()<.5?0:1;field=[];fieldType=null;selected=[];reverse=false;firstTurn=true;started=true;
-  $('setup').classList.add('hidden');$('game').classList.remove('hidden');
-  $('info').textContent='先攻はプレイヤー'+(turn+1)+'。先攻の最初のターンはドローなし。';
-  render();
- }catch(e){$('setupMsg').textContent='開始時にエラーが発生しました: '+e.message;}
+ const d1=makeDeck(1);
+ const d2=makeDeck(2);
+
+ players=[
+  {deck:d1,hand:[],grave:[]},
+  {deck:d2,hand:[],grave:[]}
+ ];
+
+ players.forEach(p=>{
+  for(let i=0;i<5;i++){
+   p.hand.push(p.deck.pop());
+  }
+ });
+
+ turn=Math.random()<.5?0:1;
+ lastPlayer=turn;
+ field=[];
+ fieldType=null;
+ selected=[];
+ awaitingHandoff=false;
+
+ $('setup').classList.add('hidden');
+ $('game').classList.remove('hidden');
+
+ $('info').textContent=
+ '先攻はプレイヤー'+(turn+1)+'。先攻の最初のターンはドローなし。';
+
+ render();
 }
-function orderValue(r){let n=r==='JOKER'?99:r==='A'?12:r==='2'?13:r==='J'?9:r==='Q'?10:r==='K'?11:Number(r)-3;return reverse?14-n:n;}
+
+function orderValue(r){
+ return ranks.indexOf(r);
+}
+
 function render(){
+ const p=players[turn];
+
  $('status').textContent='プレイヤー'+(turn+1)+'のターン';
- $('handTitle').textContent='プレイヤー'+(turn+1)+'の手札（'+players[turn].hand.length+'枚）';
- $('field').textContent=field.length?field.map(c=>c.r+c.s).join(' ')+' ('+fieldType+')':'なし';
- $('deck1').textContent=players[0].deck.length;$('deck2').textContent=players[1].deck.length;
- $('grave1').textContent=players[0].grave.length;$('grave2').textContent=players[1].grave.length;
- const h=$('hand');h.innerHTML='';selected=[];
- players[turn].hand.forEach((c,i)=>{
-  const b=document.createElement('button');b.className='card'+(c.red?' red':'');b.textContent=c.r+c.s;
-  b.type='button';b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{const k=selected.indexOf(i);if(k>=0)selected.splice(k,1);else selected.push(i);b.classList.toggle('selected');b.setAttribute('aria-pressed',String(k<0));};
+ $('field').textContent=field.length
+  ?field.map(c=>c.r+c.s).join(' ')+' ('+fieldType+')'
+  :'なし';
+
+ $('deck1').textContent=players[0].deck.length;
+ $('deck2').textContent=players[1].deck.length;
+ $('grave1').textContent=players[0].grave.length;
+ $('grave2').textContent=players[1].grave.length;
+
+ if(awaitingHandoff){
+  $('handPanel').classList.add('hidden');
+  $('handoff').classList.remove('hidden');
+  $('handoffTitle').textContent='プレイヤー'+(turn+1)+'に交代！';
+  return;
+ }
+
+ $('handoff').classList.add('hidden');
+ $('handPanel').classList.remove('hidden');
+
+ $('handTitle').textContent=
+ 'プレイヤー'+(turn+1)+'の手札（'+p.hand.length+'枚）';
+
+ const h=$('hand');
+ h.innerHTML='';
+ selected=[];
+
+ p.hand.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='card'+(c.red?' red':'');
+  b.textContent=c.r+c.s;
+  b.type='button';
+  b.setAttribute('aria-pressed','false');
+
+  b.onclick=()=>{
+   const k=selected.indexOf(i);
+   if(k>=0){
+    selected.splice(k,1);
+    b.classList.remove('selected');
+    b.setAttribute('aria-pressed','false');
+   }else{
+    selected.push(i);
+    b.classList.add('selected');
+    b.setAttribute('aria-pressed','true');
+   }
+  };
+
   h.appendChild(b);
  });
- $('play').disabled=false;$('pass').disabled=false;
- $('next').classList.add('hidden');
+
+ $('play').disabled=false;
+ $('pass').disabled=field.length===0;
 }
-function drawOne(p){if(p.deck.length)p.hand.push(p.deck.pop());}
+
 function playCards(){
- const p=players[turn];if(!selected.length)return alert('カードを選んでね。');
+ const p=players[turn];
+
+ if(!selected.length){
+  alert('カードを選んでね。');
+  return;
+ }
+
  const chosen=selected.map(i=>p.hand[i]);
- let type=chosen.length===1?'shot':chosen.length===2&&chosen[0].r===chosen[1].r?'pair':null;
- if(!type)return alert('試作版では1枚出し、または同じ数字2枚のペアに対応しています。');
- if(field.length&&type!==fieldType)return alert('場と同じ種類の出し方にしてね。');
+
+ let type=
+  chosen.length===1?'shot':
+  chosen.length===2&&chosen[0].r===chosen[1].r?'pair':
+  null;
+
+ if(!type){
+  alert('1枚出し、または同じ数字2枚のペアに対応しています。');
+  return;
+ }
+
+ if(field.length&&type!==fieldType){
+  alert('場と同じ種類の出し方にしてね。');
+  return;
+ }
+
  const rank=chosen[0].r;
- if(chosen.some(c=>c.r!==rank))return alert('ペアは同じ数字でそろえてね。');
- if(field.length&&orderValue(rank)<=orderValue(field[0].r))return alert('場のカードより強い数字を出してね。');
+
+ if(chosen.some(c=>c.r!==rank)){
+  alert('ペアは同じ数字でそろえてね。');
+  return;
+ }
+
+ if(field.length&&orderValue(rank)<=orderValue(field[0].r)){
+  alert('場のカードより強い数字を出してね。');
+  return;
+ }
+
  chosen.forEach(c=>p.grave.push(c));
  p.hand=p.hand.filter((c,i)=>!selected.includes(i));
- field=chosen;fieldType=type;firstTurn=false;
- if(rank==='8'){field=[];fieldType=null;$('info').textContent='8の効果：場を流しました。続けてプレイできます。';}
- else if(rank==='K'){$('info').textContent='Kの効果：追加ターン（試作版では次の操作を続けて行えます）。';}
- else $('info').textContent='プレイヤー'+(turn+1)+'が'+(type==='shot'?'ショット':'ペア')+'を出しました。';
- if(p.hand.length===0&&p.deck.length===0){alert('プレイヤー'+(turn+1)+'の勝利！');location.reload();return;}
+
+ field=chosen;
+ fieldType=type;
+ lastPlayer=turn;
+
+ if(p.hand.length===0&&p.deck.length===0){
+  alert('プレイヤー'+(turn+1)+'の勝利！');
+  location.reload();
+  return;
+ }
+
+ if(rank==='8'){
+  field=[];
+  fieldType=null;
+  $('info').textContent='8の効果：場を流しました。続けてプレイできます。';
+  render();
+  return;
+ }
+
+ if(rank==='K'){
+  field=[];
+  fieldType=null;
+  $('info').textContent='Kの効果：追加ターン！続けてプレイできます。';
+  render();
+  return;
+ }
+
+ $('info').textContent=
+ 'プレイヤー'+(turn+1)+'が'+
+ (type==='shot'?'ショット':'ペア')+
+ 'を出しました。';
+
+ turn=1-turn;
+ awaitingHandoff=true;
  render();
 }
+
+function drawOne(p){
+ if(p.deck.length){
+  p.hand.push(p.deck.pop());
+ }
+}
+
 function pass(){
- const opp=1-turn;field=[];fieldType=null;turn=opp;
+ if(!field.length){
+  alert('場にカードがないのでパスできません。');
+  return;
+ }
+
+ field=[];
+ fieldType=null;
+ turn=lastPlayer;
+
  const p=players[turn];
+
  if(p.deck.length>=2){
-  const a=p.deck.pop(),b=p.deck.pop();
-  const takeA=confirm('山札の上から2枚を確認：'+a.r+a.s+' と '+b.r+b.s+'\nOKで1枚目を手札へ、キャンセルで2枚目を手札へ。選ばなかったカードは山札の底へ戻します。');
-  p.hand.push(takeA?a:b);p.deck.unshift(takeA?b:a);
- }else if(p.deck.length===1)drawOne(p);
- else $('info').textContent='山札がないため回収できません。';
+  const a=p.deck.pop();
+  const b=p.deck.pop();
+
+  const takeA=confirm(
+   '山札の上から2枚を確認：'+a.r+a.s+' と '+b.r+b.s+
+   '\nOKで1枚目を手札へ、キャンセルで2枚目を手札へ。'
+  );
+
+  p.hand.push(takeA?a:b);
+  p.deck.unshift(takeA?b:a);
+
+ }else if(p.deck.length===1){
+  drawOne(p);
+ }else{
+  $('info').textContent='山札がないため回収できません。';
+ }
+
+ $('info').textContent='場が流れました。プレイヤー'+(turn+1)+'の番です。';
+ awaitingHandoff=true;
  render();
 }
+
+function nextPlayer(){
+ awaitingHandoff=false;
+ render();
+}
+
 $('start').addEventListener('click',startGame);
 $('play').addEventListener('click',playCards);
 $('pass').addEventListener('click',pass);
+$('next').addEventListener('click',nextPlayer);
+
 })();
 </script>
-</main></body></html>
+</main>
+</body>
+</html>
