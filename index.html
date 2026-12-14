@@ -270,6 +270,7 @@ function playCards(){
  'を出しました。';
 
  turn=1-turn;
+ drawOne(players[turn]);
  awaitingHandoff=true;
  render();
 }
