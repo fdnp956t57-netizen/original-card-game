@@ -304,6 +304,32 @@ ffunction pass(){
 
 function nextPlayer(){
  awaitingHandoff=false;
+
+ if(pendingRecovery){
+  pendingRecovery=false;
+
+  const p=players[turn];
+
+  if(p.deck.length>=2){
+   const a=p.deck.pop();
+   const b=p.deck.pop();
+
+   const takeA=confirm(
+    '山札の上から2枚を確認：'+a.r+a.s+
+    ' と '+b.r+b.s+
+    '\nOKで1枚目を手札へ、キャンセルで2枚目を手札へ。'
+   );
+
+   p.hand.push(takeA?a:b);
+   p.deck.unshift(takeA?b:a);
+
+  }else if(p.deck.length===1){
+   drawOne(p);
+  }else{
+   $('info').textContent='山札がないため回収できません。';
+  }
+ }
+
  render();
 }
 
