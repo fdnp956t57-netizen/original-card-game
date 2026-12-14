@@ -262,7 +262,8 @@ function playCards(){
  }
 
  if(rank==='K'){
-  field.forEach(c=>players[lastPlayer].grave.push(c));
+  fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
+  fieldCards=[];
   field=[];
   fieldType=null;
   drawOne(p);
