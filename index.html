@@ -332,6 +332,36 @@ function playCards(){
    return;
  }
 
+if(type==='revolution'){
+
+ revolution=!revolution;
+
+ extraTurns+=chosen.length;
+
+ gameLog.unshift(
+  'プレイヤー'+(turn+1)+'：レボリューション発動！強さが反転しました。'
+ );
+
+ fieldCards.forEach(item=>
+  players[item.owner].grave.push(item.card)
+ );
+
+ fieldCards=[];
+ field=[];
+ fieldType=null;
+
+ $('info').textContent=
+  'レボリューション発動！追加ターンが'+
+  (chosen.length+1)+'回あります。';
+
+ drawOne(p);
+
+ extraTurns--;
+
+ render();
+ return;
+}
+
  if(rank==='8'){
   gameLog.unshift(
  'プレイヤー'+(turn+1)+'：8の効果で場を流しました。'
