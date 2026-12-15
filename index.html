@@ -163,6 +163,18 @@ function render(){
  $('deck2').textContent=players[1].deck.length;
  $('grave1').textContent=players[0].grave.length;
  $('grave2').textContent=players[1].grave.length;
+ const log=$('gameLog');
+ log.innerHTML='';
+
+ if(gameLog.length===0){
+  log.innerHTML='<p class="muted">まだプレイ履歴はありません。</p>';
+ }else{
+  gameLog.slice(0,10).forEach(entry=>{
+   const item=document.createElement('p');
+   item.textContent=entry;
+   log.appendChild(item);
+  });
+ }
 
  if(awaitingHandoff){
   $('handPanel').classList.add('hidden');
