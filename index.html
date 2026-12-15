@@ -307,10 +307,11 @@ function playCards(){
   return;
  }
 
- if(field.length&&orderValue(rank)<=orderValue(field[0].r)){
+ if(field.length&&type!=='revolution'&&
+ orderValue(rank)<=orderValue(field[0].r)){
   alert('場のカードより強い数字を出してね。');
   return;
- }
+}
 
 
  p.hand=p.hand.filter((c,i)=>!selected.includes(i));
