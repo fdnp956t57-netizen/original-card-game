@@ -337,6 +337,10 @@ function pass(){
   return;
  }
 
+ gameLog.unshift(
+  'プレイヤー'+(turn+1)+'：パスしました。場を流しました。'
+ );
+
  fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
  fieldCards=[];
  field=[];
