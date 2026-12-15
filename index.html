@@ -363,32 +363,47 @@ if(chosen.some(c=>c.r==='K')){
  return;
 }
 
- if(rank==='8'){
-  gameLog.unshift(
- 'プレイヤー'+(turn+1)+'：8の効果で場を流しました。'
+ if(type!=='revolution'&&rank==='8'){
+ gameLog.unshift(
+  'プレイヤー'+(turn+1)+'：8の効果で場を流しました。'
  );
-  fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
-  fieldCards=[];
-  field=[];
-  fieldType=null;
-  $('info').textContent='8の効果：場を流しました。続けてプレイできます。';
-  render();
-  return;
- }
 
- if(rank==='K'){
-  gameLog.unshift(
- 'プレイヤー'+(turn+1)+'：Kの効果で追加ターンを獲得しました。'
+ fieldCards.forEach(item=>
+  players[item.owner].grave.push(item.card)
  );
-  fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
-  fieldCards=[];
-  field=[];
-  fieldType=null;
-  drawOne(p);
-  $('info').textContent='Kの効果：追加ターン！続けてプレイできます。';
-  render();
-  return;
- }
+
+ fieldCards=[];
+ field=[];
+ fieldType=null;
+
+ $('info').textContent=
+  '8の効果：場を流しました。続けてプレイできます。';
+
+ render();
+ return;
+}
+
+ if(type!=='revolution'&&rank==='K'){
+ gameLog.unshift(
+  'プレイヤー'+(turn+1)+'：Kの効果で追加ターンを獲得しました。'
+ );
+
+ fieldCards.forEach(item=>
+  players[item.owner].grave.push(item.card)
+ );
+
+ fieldCards=[];
+ field=[];
+ fieldType=null;
+
+ extraTurns++;
+
+ $('info').textContent=
+  'Kの効果：追加ターン！';
+
+ render();
+ return;
+}
 
  $('info').textContent=
  'プレイヤー'+(turn+1)+'が'+
