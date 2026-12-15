@@ -294,6 +294,9 @@ function playCards(){
  }
 
  if(rank==='8'){
+  gameLog.unshift(
+ 'プレイヤー'+(turn+1)+'：8の効果で場を流しました。'
+ );
   fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
   fieldCards=[];
   field=[];
@@ -304,6 +307,9 @@ function playCards(){
  }
 
  if(rank==='K'){
+  gameLog.unshift(
+ 'プレイヤー'+(turn+1)+'：Kの効果で追加ターンを獲得しました。'
+ );
   fieldCards.forEach(item=>players[item.owner].grave.push(item.card));
   fieldCards=[];
   field=[];
