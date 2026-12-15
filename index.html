@@ -365,6 +365,7 @@ if(chosen.some(c=>c.r==='K')){
 }
 
  if(type!=='revolution'&&rank==='8'){
+
  gameLog.unshift(
   'プレイヤー'+(turn+1)+'：8の効果で場を流しました。'
  );
@@ -377,8 +378,10 @@ if(chosen.some(c=>c.r==='K')){
  field=[];
  fieldType=null;
 
+ freePlay=true;
+
  $('info').textContent=
-  '8の効果：場を流しました。続けてプレイできます。';
+  '8の効果：ドローなしでもう1回プレイできます。';
 
  render();
  return;
