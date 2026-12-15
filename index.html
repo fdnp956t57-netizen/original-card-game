@@ -394,11 +394,21 @@ if(type==='revolution'){
  (type==='shot'?'ショット':'ペア')+
  'を出しました。';
 
- turn=1-turn;
+ if(extraTurns>0){
+ extraTurns--;
  drawOne(players[turn]);
- awaitingHandoff=true;
+
+ $('info').textContent=
+  '追加ターン！残り'+extraTurns+'回です。';
+
  render();
+ return;
 }
+
+turn=1-turn;
+drawOne(players[turn]);
+awaitingHandoff=true;
+render();
 
 function drawOne(p){
  if(p.deck.length){
