@@ -149,7 +149,13 @@ function startGame(){
 }
 
 function orderValue(r){
- return ranks.indexOf(r);
+ const value=ranks.indexOf(r);
+
+ if(revolution){
+  return ranks.length-1-value;
+ }
+
+ return value;
 }
 
 function render(){
