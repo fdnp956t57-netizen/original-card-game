@@ -270,10 +270,15 @@ function playCards(){
  fieldType=type;
  lastPlayer=turn;
 
- if(p.hand.length===0&&p.deck.length===0){
-  alert('プレイヤー'+(turn+1)+'の勝利！');
-  location.reload();
-  return;
+ gameLog.unshift(
+  'プレイヤー'+(turn+1)+'：'+
+  chosen.map(c=>c.r+c.s).join(' ')+' を出しました（'+
+  (type==='shot'?'ショット':type==='pair'?'ペア':'レボリューション')+'）'
+ );
+  if(p.hand.length===0&&p.deck.length===0){
+   alert('プレイヤー'+(turn+1)+'の勝利！');
+   location.reload();
+   return;
  }
 
  if(rank==='8'){
