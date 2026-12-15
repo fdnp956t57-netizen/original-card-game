@@ -249,18 +249,47 @@ function playCards(){
 
  const rank=chosen[0].r;
  if(type==='revolution'){
- const sameSuit=chosen.every(c=>c.s===chosen[0].s);
 
- const values=chosen
-  .map(c=>orderValue(c.r))
-  .sort((a,b)=>a-b);
+ const jokers=chosen.filter(c=>c.r==='JOKER');
+ const normal=chosen.filter(c=>c.r!=='JOKER');
 
- const straight=values.every(
-  (v,i)=>i===0||v===values[i-1]+1
- );
+ let valid=false;
 
- if(!sameSuit||!straight){
-  alert('レボリューションは同じスートの連番3枚以上にしてね。');
+ // パターン1：同じ数字2枚＋ジョーカー
+ if(chosen.length===3&&jokers.length===1){
+  valid=normal[0].r===normal[1].r;
+ }
+
+ // パターン2：同じスートの階段
+ if(!valid&&jokers.length<=1){
+
+  const sameSuit=normal.every(
+   c=>c.s===normal[0].s
+  );
+
+  const values=normal
+   .map(c=>orderValue(c.r))
+   .sort((a,b)=>a-b);
+
+  if(sameSuit){
+
+   if(jokers.length===0){
+    valid=values.every(
+     (v,i)=>i===0||v===values[i-1]+1
+    );
+   }else{
+    const min=values[0];
+    const max=values[values.length-1];
+
+    valid=
+     max-min+1===chosen.length&&
+     new Set(values).size===values.length;
+   }
+  }
+ }
+
+ if(!valid){
+  alert('レボリューションの組み合わせが正しくありません。');
   return;
  }
 }
