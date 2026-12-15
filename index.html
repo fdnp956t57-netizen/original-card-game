@@ -336,7 +336,11 @@ if(type==='revolution'){
 
  revolution=!revolution;
 
+ extraTurns+=1;
+
+if(chosen.some(c=>c.r==='K')){
  extraTurns+=chosen.length;
+}
 
  gameLog.unshift(
   'プレイヤー'+(turn+1)+'：レボリューション発動！強さが反転しました。'
